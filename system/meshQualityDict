@@ -1,0 +1,62 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      meshQualityDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+
+// 网格质量控制参数
+// 这些参数确保网格质量满足拉格朗日粒子追踪的要求
+
+// 最大非正交度（关键参数，影响粒子追踪稳定性）
+maxNonOrtho 65;
+
+// 最大边界偏斜度
+maxBoundarySkewness 20;
+
+// 最大内部偏斜度
+maxInternalSkewness 4;
+
+// 最大凹角
+maxConcave 80;
+
+// 最小平坦度
+minFlatness 0.5;
+
+// 最小体积（防止负体积单元）
+minVol 1e-13;
+
+// 最小面积
+minArea -1;
+
+// 最小扭曲度
+minTwist 0.02;
+
+// 最小行列式
+minDeterminant 0.001;
+
+// 最小面权重
+minFaceWeight 0.05;
+
+// 最小体积比
+minVolRatio 0.01;
+
+// 最小三角形扭曲
+minTriangleTwist -1;
+
+// 平滑缩放因子
+nSmoothScale 4;
+
+// 错误减少因子
+errorReduction 0.75;
+
+// ************************************************************************* //

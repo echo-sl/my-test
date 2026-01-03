@@ -1,0 +1,186 @@
+#!/bin/bash
+#------------------------------------------------------------------------------
+# 气溶胶采样模拟运行脚本
+# OpenFOAM v2406
+#------------------------------------------------------------------------------
+
+# 获取脚本目录
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+CASE_DIR="$(dirname "$SCRIPT_DIR")"
+
+echo "=========================================="
+echo " 气溶胶采样模拟运行脚本"
+echo " OpenFOAM v2406"
+echo "=========================================="
+
+# 检查OpenFOAM环境
+if [ -z "${WM_PROJECT}" ]; then
+    echo "错误: OpenFOAM环境未加载"
+    echo "请先运行: source /opt/openfoam2406/etc/bashrc"
+    exit 1
+fi
+
+echo "OpenFOAM version: ${WM_PROJECT_VERSION}"
+
+# 切换到案例目录
+cd "$CASE_DIR" || exit 1
+
+# 参数设置
+MODE=${1:-all}  # 运行模式: mesh, continuous, discrete, all, post
+
+case $MODE in
+    mesh)
+        echo "=========================================="
+        echo " 步骤1: 生成网格"
+        echo "=========================================="
+        
+        # 清理旧网格
+        echo "清理旧网格文件..."
+        rm -rf constant/polyMesh
+        rm -rf 0.*
+        rm -rf processor*
+        
+        # 创建基础网格
+        echo "创建基础blockMesh..."
+        blockMesh > log.blockMesh 2>&1
+        if [ $? -ne 0 ]; then
+            echo "错误: blockMesh失败"
+            exit 1
+        fi
+        
+        # 提取特征
+        echo "提取几何特征..."
+        surfaceFeatureExtract > log.surfaceFeatureExtract 2>&1
+        if [ $? -ne 0 ]; then
+            echo "错误: surfaceFeatureExtract失败"
+            exit 1
+        fi
+        
+        # 生成高质量网格
+        echo "生成snappyHexMesh网格..."
+        snappyHexMesh -overwrite > log.snappyHexMesh 2>&1
+        if [ $? -ne 0 ]; then
+            echo "错误: snappyHexMesh失败"
+            exit 1
+        fi
+        
+        # 检查网格质量
+        echo "检查网格质量..."
+        checkMesh > log.checkMesh 2>&1
+        if [ $? -ne 0 ]; then
+            echo "警告: 网格质量检查发现问题"
+            echo "请查看 log.checkMesh 文件"
+        fi
+        
+        # 复制网格到最新时间步
+        cp -r constant/polyMesh "$(ls -1 | grep -E '^[0-9]' | sort -n | tail -1)"/polyMesh
+        
+        echo "网格生成完成!"
+        ;;
+        
+    continuous)
+        echo "=========================================="
+        echo " 步骤2: 运行连续相计算 (pimpleFoam)"
+        echo "=========================================="
+        
+        # 设置初始条件
+        echo "设置初始条件..."
+        cp -r 0.org 0 2>/dev/null || true
+        
+        # 运行pimpleFoam
+        echo "运行 pimpleFoam..."
+        pimpleFoam > log.pimpleFoam 2>&1
+        if [ $? -ne 0 ]; then
+            echo "错误: pimpleFoam失败"
+            exit 1
+        fi
+        
+        echo "连续相计算完成!"
+        ;;
+        
+    discrete)
+        echo "=========================================="
+        echo " 步骤3: 运行离散相计算 (uncoupledKinematicParcelFoam)"
+        echo "=========================================="
+        
+        # 复制粒子控制文件
+        echo "设置粒子求解器配置..."
+        cp system/controlDict.particle system/controlDict
+        cp system/fvSolution.particle system/fvSolution
+        cp system/fvSchemes.particle system/fvSchemes
+        
+        # 复制速度场
+        latest_time=$(ls -1 | grep -E '^[0-9]+' | sort -n | tail -1)
+        cp "$latest_time"/U "$latest_time"/U.particle 2>/dev/null || true
+        
+        # 运行粒子追踪
+        echo "运行 uncoupledKinematicParcelFoam..."
+        uncoupledKinematicParcelFoam > log.uncoupledKinematicParcelFoam 2>&1
+        if [ $? -ne 0 ]; then
+            echo "错误: uncoupledKinematicParcelFoam失败"
+            exit 1
+        fi
+        
+        echo "离散相计算完成!"
+        ;;
+        
+    post)
+        echo "=========================================="
+        echo " 步骤4: 后处理分析"
+        echo "=========================================="
+        
+        # 运行后处理脚本
+        echo "运行后处理脚本..."
+        python3 "$SCRIPT_DIR/postProcess.py"
+        if [ $? -ne 0 ]; then
+            echo "错误: 后处理脚本失败"
+            exit 1
+        fi
+        
+        echo "后处理完成!"
+        ;;
+        
+    all)
+        echo "=========================================="
+        echo " 完整模拟流程"
+        echo "=========================================="
+        
+        # 运行所有步骤
+        $0 mesh
+        $0 continuous
+        $0 discrete
+        $0 post
+        
+        echo "=========================================="
+        echo " 所有步骤完成!"
+        echo "=========================================="
+        ;;
+        
+    *)
+        echo "用法: $0 {mesh|continuous|discrete|post|all}"
+        echo ""
+        echo "参数说明:"
+        echo "  mesh       - 只生成网格"
+        echo "  continuous - 只运行连续相计算"
+        echo "  discrete   - 只运行离散相计算"
+        echo "  post       - 只运行后处理"
+        echo "  all        - 运行完整流程（默认）"
+        exit 1
+        ;;
+esac
+
+# 生成运行摘要
+echo ""
+echo "=========================================="
+echo " 运行摘要"
+echo "=========================================="
+echo "案例目录: $CASE_DIR"
+echo "运行模式: $MODE"
+echo "日志文件:"
+echo "  - log.blockMesh"
+echo "  - log.surfaceFeatureExtract"
+echo "  - log.snappyHexMesh"
+echo "  - log.checkMesh"
+echo "  - log.pimpleFoam"
+echo "  - log.uncoupledKinematicParcelFoam"
+echo "=========================================="

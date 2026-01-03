@@ -1,0 +1,119 @@
+#!/bin/bash
+#------------------------------------------------------------------------------
+# 气溶胶采样模拟清理脚本
+#------------------------------------------------------------------------------
+
+echo "=========================================="
+echo " 清理气溶胶采样模拟案例"
+echo "=========================================="
+
+# 获取脚本目录
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+CASE_DIR="$(dirname "$SCRIPT_DIR")"
+
+cd "$CASE_DIR" || exit 1
+
+# 清理级别
+LEVEL=${1:-standard}
+
+case $LEVEL in
+    standard)
+        echo "执行标准清理..."
+        
+        # 清理时间步目录
+        echo "清理时间步目录..."
+        rm -rf [0-9]*
+        rm -rf [0-9].*
+        rm -rf -0.*
+        
+        # 清理处理器目录
+        echo "清理处理器目录..."
+        rm -rf processor*
+        
+        # 清理日志文件
+        echo "清理日志文件..."
+        rm -f log.*
+        
+        # 清理网格
+        echo "清理网格..."
+        rm -rf constant/polyMesh
+        
+        # 清理后处理数据
+        echo "清理后处理数据..."
+        rm -rf postProcessing/*
+        
+        # 清理函数对象数据
+        rm -rf forces
+        rm -rf residuals
+        rm -rf fieldAverage1
+        rm -rf sampling
+        rm -rf particleHistogram
+        rm -rf samplingEfficiency
+        rm -rf depositionAnalysis
+        
+        # 清理临时文件
+        rm -f *.tmp
+        rm -f *.log
+        rm -f *.out
+        rm -f *.err
+        
+        echo "标准清理完成!"
+        ;;
+        
+    geometry)
+        echo "清理几何文件..."
+        rm -rf constant/triSurface
+        echo "几何文件清理完成!"
+        ;;
+        
+    all)
+        echo "执行完全清理..."
+        
+        # 标准清理
+        $0 standard
+        
+        # 清理几何
+        $0 geometry
+        
+        # 清理初始条件
+        echo "清理初始条件..."
+        rm -rf 0
+        rm -rf 0.org
+        
+        echo "完全清理完成!"
+        ;;
+        
+    *)
+        echo "用法: $0 {standard|geometry|all}"
+        echo ""
+        echo "参数说明:"
+        echo "  standard - 清理计算结果和日志（默认）"
+        echo "  geometry - 清理几何文件"
+        echo "  all      - 完全清理所有文件"
+        exit 1
+        ;;
+esac
+
+# 显示清理后状态
+echo ""
+echo "=========================================="
+echo " 清理后状态"
+echo "=========================================="
+echo "案例目录: $CASE_DIR"
+echo "清理级别: $LEVEL"
+
+if [ -d "constant/polyMesh" ]; then
+    echo "网格: 存在"
+else
+    echo "网格: 已清理"
+fi
+
+time_dirs=$(find . -maxdepth 1 -type d -name "[0-9]*" | wc -l)
+echo "时间步目录: $time_dirs"
+
+log_files=$(ls log.* 2>/dev/null | wc -l)
+echo "日志文件: $log_files"
+
+echo "=========================================="
+echo " 清理完成!"
+echo "=========================================="

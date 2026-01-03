@@ -1,0 +1,112 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      surfaceFeatureExtractDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+
+// 提取所有几何文件的特征
+surfaces
+(
+    "main_cylinder.stl"
+    {
+        extractionMethod extractFromSurface;
+        extractFromSurfaceCoeffs
+        {
+            includedAngle   150;
+        }
+        writeObj
+        {
+            scale           1;
+        }
+    }
+    
+    "sampling_tube_h1.stl"
+    {
+        extractionMethod extractFromSurface;
+        extractFromSurfaceCoeffs
+        {
+            includedAngle   150;
+        }
+        writeObj
+        {
+            scale           1;
+        }
+    }
+    
+    "sampling_tube_h2.stl"
+    {
+        extractionMethod extractFromSurface;
+        extractFromSurfaceCoeffs
+        {
+            includedAngle   150;
+        }
+        writeObj
+        {
+            scale           1;
+        }
+    }
+    
+    "sampling_tube_v1.stl"
+    {
+        extractionMethod extractFromSurface;
+        extractFromSurfaceCoeffs
+        {
+            includedAngle   150;
+        }
+        writeObj
+        {
+            scale           1;
+        }
+    }
+    
+    "sampling_tube_v2.stl"
+    {
+        extractionMethod extractFromSurface;
+        extractFromSurfaceCoeffs
+        {
+            includedAngle   150;
+        }
+        writeObj
+        {
+            scale           1;
+        }
+    }
+    
+    "inlet.stl"
+    {
+        extractionMethod extractFromSurface;
+        extractFromSurfaceCoeffs
+        {
+            includedAngle   150;
+        }
+        writeObj
+        {
+            scale           1;
+        }
+    }
+    
+    "outlet.stl"
+    {
+        extractionMethod extractFromSurface;
+        extractFromSurfaceCoeffs
+        {
+            includedAngle   150;
+        }
+        writeObj
+        {
+            scale           1;
+        }
+    }
+);
+
+// ************************************************************************* //

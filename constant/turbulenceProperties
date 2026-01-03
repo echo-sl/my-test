@@ -1,0 +1,69 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      turbulenceProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+
+// 湍流模拟类型
+simulationType  RAS;
+
+// RAS模型设置
+RAS
+{
+    // RAS模型类型：k-omega SST
+    RASModel        kOmegaSST;
+    
+    // 开启湍流
+    turbulence      on;
+    
+    // 打印模型系数
+    printCoeffs     on;
+    
+    // k-omega SST模型系数
+    kOmegaSSTCoeffs
+    {
+        alphaK1         0.85034;
+        alphaK2         1.0;
+        alphaOmega1     0.5;
+        alphaOmega2     0.85616;
+        gamma1          0.5532;
+        gamma2          0.4403;
+        beta1           0.075;
+        beta2           0.0828;
+        betaStar        0.09;
+        a1              0.31;
+        c1              10;
+        Cs              0.0;
+    }
+}
+
+// 近壁处理
+wallFunctionCoeff
+{
+    // 使用自动壁面函数
+    kappa           0.41;
+    E               9.8;
+    beta            0.0;
+}
+
+// 湍流入口边界条件
+turbulentInlet
+{
+    // 湍流强度（5%）
+    turbulenceIntensity 0.05;
+    
+    // 湍流长度尺度
+    turbulenceLengthScale 0.01;
+}
+
+// ************************************************************************* //

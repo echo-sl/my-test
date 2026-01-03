@@ -1,0 +1,90 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+
+// 粒子追踪求解器
+application     uncoupledKinematicParcelFoam;
+
+// 开始时间（使用连续相的结果）
+startFrom       latestTime;
+startTime       10;
+
+// 停止控制
+stopAt          endTime;
+endTime         20;
+
+// 时间步控制（使用流体时间步）
+deltaT          0.001;
+
+// 写入控制
+writeControl    timeStep;
+writeInterval   100;
+
+// 数据清理
+purgeWrite      0;
+
+// 写入格式
+writeFormat     ascii;
+writePrecision  6;
+writeCompression uncompressed;
+
+// 时间格式
+timeFormat      general;
+timePrecision   6;
+
+// 运行控制
+runTimeModifiable true;
+adjustTimeStep  no;
+
+// 函数对象（粒子统计）
+functions
+{
+    // 粒子分布
+    particleHistogram
+    {
+        type            particleHistogram;
+        libs            (lagrangian);
+        writeControl    timeStep;
+        writeInterval   1000;
+        fields          (d);
+        nBins           50;
+        min             1e-6;
+        max             100e-6;
+    }
+    
+    // 粒子采样效率
+    samplingEfficiency
+    {
+        type            particleCollector;
+        libs            (lagrangian);
+        writeControl    writeTime;
+        mode            mass;
+        patches         (sampling_tube_h1_inlet sampling_tube_h2_inlet sampling_tube_v1_inlet sampling_tube_v2_inlet);
+        writeFile       true;
+    }
+    
+    // 沉积分析
+    depositionAnalysis
+    {
+        type            particleCollector;
+        libs            (lagrangian);
+        writeControl    writeTime;
+        mode            mass;
+        patches         (main_wall);
+        writeFile       true;
+    }
+}
+
+// ************************************************************************* //

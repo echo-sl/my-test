@@ -1,0 +1,335 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      snappyHexMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+
+// 全局参数
+castellatedMesh true;
+snap            true;
+addLayers       true;
+
+// 几何文件
+geometry
+{
+    // 主容器
+    main_cylinder.stl
+    {
+        type triSurfaceMesh;
+        name main_cylinder;
+    }
+    
+    // 采样管
+    sampling_tube_h1.stl
+    {
+        type triSurfaceMesh;
+        name sampling_tube_h1;
+    }
+    
+    sampling_tube_h2.stl
+    {
+        type triSurfaceMesh;
+        name sampling_tube_h2;
+    }
+    
+    sampling_tube_v1.stl
+    {
+        type triSurfaceMesh;
+        name sampling_tube_v1;
+    }
+    
+    sampling_tube_v2.stl
+    {
+        type triSurfaceMesh;
+        name sampling_tube_v2;
+    }
+    
+    // 送风口和排风口
+    inlet.stl
+    {
+        type triSurfaceMesh;
+        name inlet;
+    }
+    
+    outlet.stl
+    {
+        type triSurfaceMesh;
+        name outlet;
+    }
+    
+    // 采样管加密区域
+    refinementBox_h1
+    {
+        type searchableBox;
+        min (-0.2 0.45 0.4);
+        max (0.2  0.55 0.6);
+    }
+    
+    refinementBox_h2
+    {
+        type searchableBox;
+        min (-0.2 -0.55 0.4);
+        max (0.2  -0.45 0.6);
+    }
+    
+    refinementBox_v1
+    {
+        type searchableBox;
+        min (0.45 -0.2 0.4);
+        max (0.55  0.2  0.6);
+    }
+    
+    refinementBox_v2
+    {
+        type searchableBox;
+        min (-0.55 -0.2 0.4);
+        max (-0.45  0.2  0.6);
+    }
+};
+
+// 网格加密设置
+castellatedMeshControls
+{
+    // 最大网格细化级别
+    maxLocalCells 100000;
+    maxGlobalCells 2000000;
+    minRefinementCells 10;
+    maxLoadUnbalance 0.10;
+    nCellsBetweenLevels 3;
+    
+    // 特征线提取
+    features
+    (
+        {
+            file "main_cylinder.eMesh";
+            level 2;
+        }
+        {
+            file "sampling_tube_h1.eMesh";
+            level 4;
+        }
+        {
+            file "sampling_tube_h2.eMesh";
+            level 4;
+        }
+        {
+            file "sampling_tube_v1.eMesh";
+            level 4;
+        }
+        {
+            file "sampling_tube_v2.eMesh";
+            level 4;
+        }
+    );
+    
+    // 细化区域
+    refinementRegions
+    {
+        // 采样管周围加密
+        refinementBox_h1
+        {
+            mode inside;
+            levels ((1E-3 4));  // 1mm网格
+        }
+        
+        refinementBox_h2
+        {
+            mode inside;
+            levels ((1E-3 4));
+        }
+        
+        refinementBox_v1
+        {
+            mode inside;
+            levels ((1E-3 4));
+        }
+        
+        refinementBox_v2
+        {
+            mode inside;
+            levels ((1E-3 4));
+        }
+    }
+    
+    // 表面细化
+    refinementSurfaces
+    {
+        main_cylinder
+        {
+            level (2 2);
+            patchInfo
+            {
+                type wall;
+                name main_wall;
+            }
+        }
+        
+        sampling_tube_h1
+        {
+            level (4 4);
+            patchInfo
+            {
+                type wall;
+                name sampling_tube_h1;
+            }
+        }
+        
+        sampling_tube_h2
+        {
+            level (4 4);
+            patchInfo
+            {
+                type wall;
+                name sampling_tube_h2;
+            }
+        }
+        
+        sampling_tube_v1
+        {
+            level (4 4);
+            patchInfo
+            {
+                type wall;
+                name sampling_tube_v1;
+            }
+        }
+        
+        sampling_tube_v2
+        {
+            level (4 4);
+            patchInfo
+            {
+                type wall;
+                name sampling_tube_v2;
+            }
+        }
+        
+        inlet
+        {
+            level (2 2);
+            patchInfo
+            {
+                type patch;
+                name inlet;
+            }
+        }
+        
+        outlet
+        {
+            level (2 2);
+            patchInfo
+            {
+                type patch;
+                name outlet;
+            }
+        }
+    }
+    
+    // 位置控制
+    locationInMesh (0 0 0.5);
+    allowFreeStandingZoneFaces true;
+}
+
+// 表面捕捉设置
+snapControls
+{
+    nSmoothPatch 3;
+    tolerance 2.0;
+    nSolveIter 30;
+    nRelaxIter 5;
+    nFeatureSnapIter 10;
+    implicitFeatureSnap true;
+    explicitFeatureSnap true;
+    multiRegionFeatureSnap false;
+}
+
+// 边界层设置
+addLayersControls
+{
+    relativeSizes true;
+    layers
+    {
+        sampling_tube_h1
+        {
+            nSurfaceLayers 3;
+        }
+        sampling_tube_h2
+        {
+            nSurfaceLayers 3;
+        }
+        sampling_tube_v1
+        {
+            nSurfaceLayers 3;
+        }
+        sampling_tube_v2
+        {
+            nSurfaceLayers 3;
+        }
+        main_wall
+        {
+            nSurfaceLayers 2;
+        }
+    }
+    
+    expansionRatio 1.2;
+    finalLayerThickness 0.3;
+    minThickness 0.1;
+    nGrow 0;
+    featureAngle 60;
+    slipFeatureAngle 30;
+    nRelaxIter 3;
+    nSmoothSurfaceNormals 1;
+    nSmoothNormals 3;
+    nSmoothThickness 10;
+    maxFaceThicknessRatio 0.5;
+    maxThicknessToMedialRatio 0.3;
+    minMedianAxisAngle 90;
+    nBufferCellsNoExtrude 0;
+    nLayerIter 50;
+}
+
+// 网格质量控制
+meshQualityControls
+{
+    #include "meshQualityDict"
+    
+    // 最大非正交度
+    maxNonOrtho 65;
+    
+    // 其他质量参数
+    maxBoundarySkewness 20;
+    maxInternalSkewness 4;
+    maxConcave 80;
+    minFlatness 0.5;
+    minVol 1e-13;
+    minArea -1;
+    minTwist 0.02;
+    minDeterminant 0.001;
+    minFaceWeight 0.05;
+    minVolRatio 0.01;
+    minTriangleTwist -1;
+    
+    // 松弛因子
+    nSmoothScale 4;
+    errorReduction 0.75;
+}
+
+// 写入设置
+writeFlags
+(
+    scalarLevels
+    layerSets
+    layerFields
+);
+
+// ************************************************************************* //

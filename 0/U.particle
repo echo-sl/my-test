@@ -1,0 +1,74 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+
+// 粒子求解器需要流体速度场
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    main_wall
+    {
+        type            fixedValue;
+        value           uniform (0 0 0);
+    }
+    
+    sampling_tube_h1
+    {
+        type            fixedValue;
+        value           uniform (0 0 0);
+    }
+    
+    sampling_tube_h2
+    {
+        type            fixedValue;
+        value           uniform (0 0 0);
+    }
+    
+    sampling_tube_v1
+    {
+        type            fixedValue;
+        value           uniform (0 0 0);
+    }
+    
+    sampling_tube_v2
+    {
+        type            fixedValue;
+        value           uniform (0 0 0);
+    }
+    
+    inlet
+    {
+        type            fixedValue;
+        value           uniform (0 0 0.5);
+    }
+    
+    outlet
+    {
+        type            zeroGradient;
+    }
+    
+    frontAndBack
+    {
+        type            empty;
+    }
+    
+    sides
+    {
+        type            symmetry;
+    }
+}
+
+// ************************************************************************* //

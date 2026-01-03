@@ -1,0 +1,210 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      kinematicCloudProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+
+// 粒子云类型
+cloudType       kinematicCloud;
+
+// 粒子追踪设置
+trackTime       100;
+maxCo           0.3;
+
+// 粒子相互作用
+particleParticleInteractionModel none;
+
+// 粒子分布模型
+sizeDistributionModel RosinRammler;
+
+// Rosin-Rammler分布参数
+RosinRammlerDistribution
+{
+    // 最小粒径
+    minValue        1e-6;       // 1 μm
+    
+    // 最大粒径
+    maxValue        100e-6;     // 100 μm
+    
+    // 分布参数
+    n               2.0;        // 分布指数
+    
+    // 特征粒径
+    d               20e-6;      // 20 μm
+    
+    // 分布类型
+    distributionType fixed;
+}
+
+// 注入器设置
+injectionModels
+(
+    model1
+);
+
+model1
+{
+    // 注入器类型
+    type            manualInjection;
+    
+    // 是否开启
+    active          true;
+    
+    // 粒子数量
+    nParticle       10000000;
+    
+    // 注入时间
+    SOI             0.0;        // 开始时间
+    duration        0.1;        // 注入持续时间
+    
+    // 粒子密度（类似石英）
+    rho0            2600;       // kg/m^3
+    
+    // 注入位置（容器中心）
+    positionsFile   "injectionPositions";
+    
+    // 注入速度
+    U0              (0 0 2.0);  // 2.0 m/s 向上
+    
+    // 粒径分布
+    sizeDistribution
+    {
+        type        RosinRammler;
+        n           2.0;
+        d           20e-6;
+        minValue    1e-6;
+        maxValue    100e-6;
+    }
+}
+
+// 粒子追踪模型
+transportModel  stochasticDispersionRAS;
+
+// 湍流弥散模型
+stochasticDispersionRASCoeffs
+{
+    // 使用连续随机游走模型
+    continuous      yes;
+    
+    // 随机游走模型系数
+    C0              0.1;
+    
+    // 时间尺度系数
+    Ctau            0.5;
+}
+
+// 阻力模型
+dragModel       sphereDrag;
+
+// 球体阻力系数
+sphereDragCoeffs
+{
+    // 使用标准阻力系数
+    Cd              smoothSphere;
+}
+
+// 重力
+gravity         (0 0 -9.81);
+
+// 浮力
+buoyancy        off;
+
+// 虚拟质量
+virtualMass     off;
+
+// 压力梯度力
+pressureGradientForce off;
+
+// 萨夫曼升力
+SaffmanLift     off;
+
+// 壁面相互作用
+wallInteractionModel standardWallInteraction;
+
+// 标准壁面相互作用模型
+standardWallInteractionCoeffs
+{
+    // 壁面类型
+    type            stick;      // 粒子粘附在壁面
+    
+    // 恢复系数
+    e               0.0;
+    
+    // 摩擦系数
+    mu              0.0;
+}
+
+// 采样管入口边界条件（escape）
+sampling_tube_h1_inlet
+{
+    type            patch;
+    behaviour       escape;
+}
+
+sampling_tube_h2_inlet
+{
+    type            patch;
+    behaviour       escape;
+}
+
+sampling_tube_v1_inlet
+{
+    type            patch;
+    behaviour       escape;
+}
+
+sampling_tube_v2_inlet
+{
+    type            patch;
+    behaviour       escape;
+}
+
+// 输出控制
+cloudFunctions
+(
+    particleCollector1
+    particleCollector2
+    particleCollector3
+);
+
+// 粒子收集器1：采样管h1
+particleCollector1
+{
+    type            particleCollector;
+    mode            mass;           // 按质量统计
+    patches         (sampling_tube_h1_inlet);
+    writeFields     true;
+    writeFile       true;
+}
+
+// 粒子收集器2：采样管h2
+particleCollector2
+{
+    type            particleCollector;
+    mode            mass;
+    patches         (sampling_tube_h2_inlet);
+    writeFields     true;
+    writeFile       true;
+}
+
+// 粒子收集器3：采样管v1和v2
+particleCollector3
+{
+    type            particleCollector;
+    mode            mass;
+    patches         (sampling_tube_v1_inlet sampling_tube_v2_inlet);
+    writeFields     true;
+    writeFile       true;
+}
+
+// ************************************************************************* //

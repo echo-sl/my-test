@@ -1,0 +1,73 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSchemes;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+
+// 时间离散格式
+ddtSchemes
+{
+    default         backward;
+}
+
+// 梯度离散格式
+gradSchemes
+{
+    default         Gauss linear;
+    grad(p)         Gauss linear;
+    grad(U)         Gauss linear;
+}
+
+// 散度离散格式
+divSchemes
+{
+    default         none;
+    div(phi,U)      Gauss linearUpwindV grad(U);
+    div(phi,k)      Gauss linearUpwind grad(k);
+    div(phi,omega)  Gauss linearUpwind grad(omega);
+    div((nuEff*dev2(T(grad(U))))) Gauss linear;
+}
+
+// 拉普拉斯离散格式
+laplacianSchemes
+{
+    default         Gauss linear corrected;
+}
+
+// 插值格式
+interpolationSchemes
+{
+    default         linear;
+}
+
+// 表面正态梯度
+snGradSchemes
+{
+    default         corrected;
+}
+
+// 通量限制
+fluxRequired
+{
+    default         no;
+    p               ;
+}
+
+// 壁面限制
+wallDist
+{
+    method meshWave;
+    nRequired false;
+}
+
+// ************************************************************************* //

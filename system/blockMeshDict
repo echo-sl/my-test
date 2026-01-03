@@ -1,0 +1,84 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+
+// 圆柱体尺寸
+D 0.5;          // 半径
+H 0.5;          // 半高度（总高度1m）
+
+// 基础网格尺寸
+nR 20;          // 径向网格数
+nTheta 32;      // 周向网格数
+nZ 20;          // 轴向网格数
+
+// 计算域扩展（为采样管留出空间）
+extend 0.3;     // 各方向扩展
+
+convertToMeters 1;
+
+vertices
+(
+    // 底部顶点
+    (-$D -$extend -$D -$extend 0)
+    ($D  +$extend -$D -$extend 0)
+    ($D  +$extend  $D  +$extend 0)
+    (-$D -$extend  $D  +$extend 0)
+    
+    // 顶部顶点
+    (-$D -$extend -$D -$extend $H $H)
+    ($D  +$extend -$D -$extend $H $H)
+    ($D  +$extend  $D  +$extend $H $H)
+    (-$D -$extend  $D  +$extend $H $H)
+);
+
+blocks
+(
+    // 主计算域块
+    hex (0 1 2 3 4 5 6 7)
+    ($nR $nTheta $nZ)
+    simpleGrading (1 1 1)
+);
+
+edges
+(
+);
+
+boundary
+(
+    // 边界将在snappyHexMesh中定义
+    frontAndBack
+    {
+        type patch;
+        faces
+        (
+            (0 1 2 3)
+            (4 5 6 7)
+        );
+    }
+    
+    sides
+    {
+        type patch;
+        faces
+        (
+            (0 1 5 4)
+            (1 2 6 5)
+            (2 3 7 6)
+            (3 0 4 7)
+        );
+    }
+);
+
+// ************************************************************************* //

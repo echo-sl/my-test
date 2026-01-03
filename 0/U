@@ -1,0 +1,77 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+
+// 内部场初始条件（静止）
+internalField   uniform (0 0 0);
+
+// 边界条件
+boundaryField
+{
+    // 主容器壁面
+    main_wall
+    {
+        type            noSlip;
+    }
+    
+    // 采样管壁面
+    sampling_tube_h1
+    {
+        type            noSlip;
+    }
+    
+    sampling_tube_h2
+    {
+        type            noSlip;
+    }
+    
+    sampling_tube_v1
+    {
+        type            noSlip;
+    }
+    
+    sampling_tube_v2
+    {
+        type            noSlip;
+    }
+    
+    // 送风口（速度入口）
+    inlet
+    {
+        type            fixedValue;
+        value           uniform (0 0 0.5);  // 向上速度0.5 m/s
+    }
+    
+    // 排风口（压力出口）
+    outlet
+    {
+        type            pressureInletOutletVelocity;
+        value           uniform (0 0 0);
+    }
+    
+    // 前后面（对称）
+    frontAndBack
+    {
+        type            empty;
+    }
+    
+    // 侧面（对称）
+    sides
+    {
+        type            symmetry;
+    }
+}
+
+// ************************************************************************* //

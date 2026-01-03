@@ -1,0 +1,86 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      omega;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+
+// 初始比耗散率
+internalField   uniform 1;
+
+// 边界条件
+boundaryField
+{
+    // 主容器壁面（使用壁面函数）
+    main_wall
+    {
+        type            omegaWallFunction;
+        value           uniform 1;
+    }
+    
+    // 采样管壁面
+    sampling_tube_h1
+    {
+        type            omegaWallFunction;
+        value           uniform 1;
+    }
+    
+    sampling_tube_h2
+    {
+        type            omegaWallFunction;
+        value           uniform 1;
+    }
+    
+    sampling_tube_v1
+    {
+        type            omegaWallFunction;
+        value           uniform 1;
+    }
+    
+    sampling_tube_v2
+    {
+        type            omegaWallFunction;
+        value           uniform 1;
+    }
+    
+    // 送风口（湍流入口）
+    inlet
+    {
+        type            turbulentMixingLengthFrequencyInlet;
+        mixingLength    0.01;
+        U               U;
+        phi             phi;
+        value           uniform 1;
+    }
+    
+    // 排风口
+    outlet
+    {
+        type            inletOutlet;
+        inletValue      uniform 1;
+        value           uniform 1;
+    }
+    
+    // 前后面（对称）
+    frontAndBack
+    {
+        type            empty;
+    }
+    
+    // 侧面（对称）
+    sides
+    {
+        type            symmetry;
+    }
+}
+
+// ************************************************************************* //

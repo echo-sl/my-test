@@ -1,0 +1,86 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      k;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+
+// 初始湍动能（小值）
+internalField   uniform 0.001;
+
+// 边界条件
+boundaryField
+{
+    // 主容器壁面（使用壁面函数）
+    main_wall
+    {
+        type            kqRWallFunction;
+        value           uniform 0.001;
+    }
+    
+    // 采样管壁面
+    sampling_tube_h1
+    {
+        type            kqRWallFunction;
+        value           uniform 0.001;
+    }
+    
+    sampling_tube_h2
+    {
+        type            kqRWallFunction;
+        value           uniform 0.001;
+    }
+    
+    sampling_tube_v1
+    {
+        type            kqRWallFunction;
+        value           uniform 0.001;
+    }
+    
+    sampling_tube_v2
+    {
+        type            kqRWallFunction;
+        value           uniform 0.001;
+    }
+    
+    // 送风口（湍流入口）
+    inlet
+    {
+        type            turbulentIntensityKineticEnergyInlet;
+        intensity       0.05;
+        U               U;
+        phi             phi;
+        value           uniform 0.001;
+    }
+    
+    // 排风口
+    outlet
+    {
+        type            inletOutlet;
+        inletValue      uniform 0.001;
+        value           uniform 0.001;
+    }
+    
+    // 前后面（对称）
+    frontAndBack
+    {
+        type            empty;
+    }
+    
+    // 侧面（对称）
+    sides
+    {
+        type            symmetry;
+    }
+}
+
+// ************************************************************************* //
